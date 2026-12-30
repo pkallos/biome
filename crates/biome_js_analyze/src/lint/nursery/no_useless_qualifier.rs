@@ -352,16 +352,8 @@ fn refers_to_member(
         .skip(1)
         .filter_map(TsEnumDeclaration::cast)
         .peekable();
-    for mut scope in model.scope(access.syntax()).ancestors() {
+    for scope in model.scope(access.syntax()).ancestors() {
         let is_target = scope.range() == target_range;
-        if is_target {
-            // When several scopes share a range, such as in a file that only
-            // contains a namespace, `SemanticModel::scope` returns the outermost
-            // one. The members of `target` are in the innermost one.
-            while let Some(child) = scope.children().find(|child| child.range() == target_range) {
-                scope = child;
-            }
-        }
         let declaration = match enclosing_enums
             .next_if(|enumeration| enumeration.syntax().text_trimmed_range() == scope.range())
         {

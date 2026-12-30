@@ -110,9 +110,6 @@ impl ScopeRangeIndex {
         entries.sort_unstable_by_key(|entry| {
             (entry.start, std::cmp::Reverse(entry.end), entry.scope_id)
         });
-        // Several scopes may share the same range. Only the outermost one
-        // (the one declared first) is indexed, like the previous interval tree did.
-        entries.dedup_by_key(|entry| (entry.start, entry.end));
 
         // Link every entry to its closest enclosing scope.
         let mut enclosing_scopes: Vec<u32> = Vec::new();
@@ -137,6 +134,8 @@ impl ScopeRangeIndex {
     }
 
     /// Returns the [ScopeId] of the innermost scope containing `[start, end]`.
+    ///
+    /// When several scopes have exactly this range, returns the outermost of them.
     fn innermost_scope(&self, start: u32, end: u32) -> Option<ScopeId> {
         // The last entry starting at or before `start` is either the searched
         // scope, or one of its descendants: any scope starting after the
@@ -145,7 +144,14 @@ impl ScopeRangeIndex {
         while index > 0 {
             let entry = self.entries[index - 1];
             if entry.end >= end {
-                return Some(entry.scope_id);
+                // The root of a file that only contains a function has the same range as
+                // the function. Its scope is the global one.
+                let outermost = self.entries[..index]
+                    .iter()
+                    .rev()
+                    .take_while(|entry| (entry.start, entry.end) == (start, end))
+                    .last();
+                return Some(outermost.unwrap_or(&entry).scope_id);
             }
             index = match entry.enclosing {
                 ScopeRangeEntry::NO_ENCLOSING_SCOPE => return None,
@@ -329,6 +335,8 @@ impl SemanticModel {
 
     /// Returns the [Scope] which the syntax is part of.
     /// Can also be called from [AstNode]::scope extension method.
+    ///
+    /// When several scopes have exactly the range of `node`, returns the outermost of them.
     ///
     /// ```rust
     /// use biome_js_parser::JsParserOptions;

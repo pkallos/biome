@@ -151,3 +151,24 @@ fn svelte_declaration_and_legacy_const_roots_have_scopes() {
         assert_eq!(closure.parent(), Some(scope));
     }
 }
+
+#[test]
+fn scopes_of_a_function_that_spans_the_whole_file() {
+    let parsed = biome_js_parser::parse(
+        "function f(a) {}\n",
+        JsFileSource::js_module(),
+        JsParserOptions::default(),
+    );
+    let parameter = parsed
+        .syntax()
+        .descendants()
+        .find(|node| node.kind() == JsSyntaxKind::JS_FORMAL_PARAMETER)
+        .unwrap();
+
+    let model = semantic_model(&parsed.tree(), SemanticModelOptions::default());
+    assert_eq!(model.scope(&parsed.syntax()), model.global_scope());
+
+    let function_scope = model.scope(&parameter);
+    assert_eq!(function_scope.parent(), Some(model.global_scope()));
+    assert!(function_scope.get_binding("a").is_some());
+}

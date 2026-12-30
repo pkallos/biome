@@ -119,15 +119,10 @@ impl Rule for NoVueThisInTemplate {
             return None;
         }
         // A variable of the template expression itself, such as a function parameter.
-        // `SemanticModel::scope` can't be used: when an arrow function makes up the whole
-        // expression, its scope has the same range as the scope of the expression, and the
-        // lookup returns the latter.
-        let range = member.range();
         let is_shadowed_in_expression = ctx
             .model()
-            .global_scope()
-            .descendents()
-            .filter(|scope| scope.range().contains_range(range))
+            .scope(member.syntax())
+            .ancestors()
             .any(|scope| scope.get_binding(text).is_some());
         if is_shadowed_in_expression {
             return None;

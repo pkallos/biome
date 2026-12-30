@@ -10,7 +10,7 @@ function _A(A) {}
 
 # Diagnostics
 ```
-issue6692.js:1:13 lint/correctness/noUnusedFunctionParameters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+issue6692.js:1:13 lint/correctness/noUnusedFunctionParameters  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   ! This parameter A is unused.
   
@@ -19,6 +19,12 @@ issue6692.js:1:13 lint/correctness/noUnusedFunctionParameters ━━━━━━
     2 │ 
   
   i Unused parameters might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: If this is intentional, prepend A with an underscore.
+  
+    1   │ - function·_A(A)·{}
+      1 │ + function·_A(_A)·{}
+    2 2 │   
   
 
 ```

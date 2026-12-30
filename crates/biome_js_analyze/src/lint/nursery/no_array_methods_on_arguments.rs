@@ -167,8 +167,8 @@ fn refers_to_implicit_arguments(model: &SemanticModel, reference: &JsReferenceId
     };
 
     // Scopes are looked up by range, and when the function spans the whole file, the scope of
-    // the file has the same range. Looking up the scope of `function` or of a parameter could
-    // return the scope of the file, so the scope of the function is found from the reference.
+    // the file has the same range. Looking up the scope of `function` could return the scope
+    // of the file, so the scope of the function is found from the reference.
     let function_range = function.text_trimmed_range();
     let Some(function_scope) = model
         .scope(reference.syntax())
